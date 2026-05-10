@@ -1,4 +1,4 @@
-import {useState} from 'react'
+import {useState, type ReactNode} from 'react'
 import {Card, Flex, Button, Typography} from 'antd';
 import {ShoppingCartOutlined} from '@ant-design/icons';
 import type {CartItem, ProductListProps} from './App.types';
@@ -64,18 +64,30 @@ const Cart = () => {
  </section>)
 }
 
-function App() {
-  const [cartItems, setCartItems] = useState<CartItem[]>([]);
+
+const CartContextProvider = ({children}: {children: ReactNode}) => {
+    const [cartItems, setCartItems] = useState<CartItem[]>([]);
 
   const handleAddToCart = (item: CartItem) => setCartItems([...cartItems, item]);
   const handleRemoveFromCart = (id: number) => setCartItems(cartItems.filter(item => id !== item.id));
 
+    return (
+      <CartContext.Provider value={{items: cartItems, addToCart: handleAddToCart, removeFromCart: handleRemoveFromCart}}>
+      {children}
+     </CartContext.Provider>
+  )
+
+}
+
+function App() {
   return (
-    <CartContext.Provider value={{items: cartItems, addToCart: handleAddToCart, removeFromCart: handleRemoveFromCart}}>
-      <Header/>
+    <CartContextProvider>
+      <>
+       <Header/>
       <ProductList items={products}></ProductList>
       <Cart/>
-    </CartContext.Provider>
+      </>
+    </CartContextProvider>
   )
 }
 
